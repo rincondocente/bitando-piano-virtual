@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -769,7 +770,7 @@
       statusMessage.textContent = message;
       statusMessage.classList.toggle("error", isError);
     }
-        // ---------- 3.13. Control mediante mouse o pantalla táctil ----------
+    // ---------- 3.13. Control mediante mouse o pantalla táctil ----------
 
     keys.forEach(key => {
 
@@ -798,19 +799,29 @@
         stopNote("pointer-" + event.pointerId);
       });
 
+      // Evita que un clic deje el foco sobre una tecla musical.
+      key.addEventListener("click", event => {
+        event.preventDefault();
+        key.blur();
+      });
+
     });
 
     // ---------- 3.14. Control mediante teclado de computadora ----------
 
     const pressedComputerKeys = new Set();
 
+    const noteByComputerKey = {};
+
+    Object.keys(notes).forEach(noteName => {
+      noteByComputerKey[notes[noteName].key] = noteName;
+    });
+
     document.addEventListener("keydown", event => {
 
       const pressedKey = event.key.toLowerCase();
 
-      // No interferir si el usuario está utilizando un control.
       if (
-        event.target.matches("input, select, textarea") ||
         event.ctrlKey ||
         event.altKey ||
         event.metaKey
@@ -818,11 +829,16 @@
         return;
       }
 
-      const noteName = Object.keys(notes).find(
-        name => notes[name].key === pressedKey
-      );
+      const noteName = noteByComputerKey[pressedKey];
 
       if (!noteName) return;
+
+      // No activar notas si se está escribiendo en un campo.
+      if (
+        event.target.matches("input, select, textarea")
+      ) {
+        return;
+      }
 
       event.preventDefault();
 
@@ -844,13 +860,28 @@
       stopNote("keyboard-" + pressedKey);
     });
 
-    // Si se cambia de ventana, se liberan las notas.
+    // ---------- 3.15. Recuperar el teclado al salir de una opción ----------
+
+    [themeSelect, soundSelect, octaveSelect, volumeControl].forEach(control => {
+
+      control.addEventListener("change", () => {
+        control.blur();
+      });
+
+      control.addEventListener("pointerup", () => {
+        control.blur();
+      });
+
+    });
+
+    // ---------- 3.16. Liberar notas al cambiar de ventana ----------
+
     window.addEventListener("blur", () => {
       pressedComputerKeys.clear();
       stopAllNotes();
     });
 
-    // ---------- 3.15. Cambiar la estética del instrumento ----------
+    // ---------- 3.17. Cambiar la estética del instrumento ----------
 
     themeSelect.addEventListener("change", () => {
 
@@ -874,7 +905,7 @@
       showStatus("Cambiaste la apariencia del instrumento.");
     });
 
-    // ---------- 3.16. Cambiar el sonido ----------
+    // ---------- 3.18. Cambiar el sonido ----------
 
     soundSelect.addEventListener("change", () => {
 
@@ -890,7 +921,7 @@
       );
     });
 
-    // ---------- 3.17. Cambiar la octava ----------
+    // ---------- 3.19. Cambiar la octava ----------
 
     octaveSelect.addEventListener("change", () => {
 
@@ -901,7 +932,7 @@
       );
     });
 
-    // ---------- 3.18. Controlar el volumen ----------
+    // ---------- 3.20. Controlar el volumen ----------
 
     volumeControl.addEventListener("input", () => {
 
@@ -918,11 +949,13 @@
       }
     });
 
-    // ---------- 3.19. Mensaje inicial ----------
+    // ---------- 3.21. Mensaje inicial ----------
 
+    showStatus("¡Elegí una nota y empezá a tocar!");
     showStatus("¡Elegí una nota y empezá a tocar!");
 
   </script>
 
 </body>
 </html>
+
