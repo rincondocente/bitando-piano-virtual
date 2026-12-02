@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#172b4d">
+  <title>BITANDO | Piano virtual</title>
+
+  <!-- ==================================================
+       SECCIÓN 1: ESTILOS CSS
+       ================================================== -->
+
+  <style>
+    /* ---------- 1.1. Variables y configuración general ---------- */
+
+    :root {
+      --navy: #172b4d;
+      --blue: #2867a5;
+      --cyan: #45b9d4;
+      --paper: #f3f6fb;
+      --ink: #203653;
+      --muted: #6c7b91;
+
+      --do: #E85D5D;
+      --re: #F39A45;
+      --mi: #E9C943;
+      --fa: #65B879;
+      --sol: #45BBD0;
+      --la: #5686D9;
+      --si: #9873CE;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #e5f3fb, transparent 40%),
+        var(--paper);
+      transition: background .3s, color .3s;
+    }
+
+    button, select, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1050px, 100%);
+      margin: 0 auto;
+    }
+
+    /* ---------- 1.2. Encabezado ---------- */
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--blue);
+    }
+
+    .brand span {
+      color: var(--cyan);
+    }
+
+    .top-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ---------- 1.3. Panel principal ---------- */
+
+    .panel {
+      background: white;
+      border: 1px solid #e1e8f0;
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 38px);
+      box-shadow: 0 12px 35px rgba(27, 51, 83, .09);
+    }
+
+    .heading {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .heading h1 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: clamp(27px, 5vw, 40px);
+    }
+
+    .heading p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* ---------- 1.4. Controles ---------- */
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .6px;
+    }
+
+    .control select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d7e0eb;
+      border-radius: 11px;
+      background: #f8fafd;
+      color: var(--ink);
+      outline-color: var(--cyan);
+    }
+
+    .volume-value {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    /* ---------- 1.5. Teclado musical ---------- */
+
+    .keyboard-area {
+      padding: 24px 18px 20px;
+      border-radius: 20px;
+      background: #e9eef5;
+      border: 1px solid #dce4ed;
+    }
+
+    .keyboard-label {
+      margin: 0 0 16px;
+      text-align: center;
+      color: #52647d;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .keyboard {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+      min-height: 230px;
+    }
+
+    .key {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      padding: 18px 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 0 0 13px 13px;
+      background: linear-gradient(180deg, #fff 0%, #f5f7fa 100%);
+      color: #34445b;
+      box-shadow: 0 7px 0 #cbd4df, 0 10px 16px rgba(20, 40, 70, .10);
+      transition: transform .08s, box-shadow .08s, background .12s;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .key:hover {
+      background: #f0f6fc;
+    }
+
+    .key:active,
+    .key.active {
+      transform: translateY(6px);
+      box-shadow: 0 1px 0 #cbd4df, 0 3px 8px rgba(20, 40, 70, .10);
+      border-color: var(--note-color);
+      background: var(--note-color);
+      color: #fff;
+    }
+
+    .key .note-name {
+      font-size: clamp(15px, 2.5vw, 22px);
+      font-weight: 900;
+    }
+
+    .key .key-hint {
+      font-size: 12px;
+      opacity: .65;
+    }
+
+    .key .note-dot {
+      position: absolute;
+      top: 16px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--note-color);
+    }
+
+    .key.active .note-dot {
+      background: white;
+    }
+
+    /* ---------- 1.6. Indicaciones y mensajes ---------- */
+
+    .instructions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 22px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .instructions strong {
+      color: var(--blue);
+    }
+
+    .status {
+      min-height: 24px;
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status.error {
+      color: #b33a3a;
+    }
+
+    .footer {
+      padding: 22px 0 8px;
+      text-align: center;
+      color: #8190a4;
+      font-size: 12px;
+      letter-spacing: .5px;
+    }
+
+    /* ---------- 1.7. Estética órgano ilustrado ---------- */
+
+    body.theme-comic {
+      background:
+        radial-gradient(circle at 15% 10%, #ffe7a6, transparent 28%),
+        radial-gradient(circle at 90% 80%, #d8f4ff, transparent 30%),
+        #fff6e9;
+    }
+
+    body.theme-comic .panel {
+      border: 3px solid var(--navy);
+      border-radius: 30px;
+      box-shadow: 8px 8px 0 rgba(23, 43, 77, .18);
+    }
+
+    body.theme-comic .heading h1 {
+      color: #6247a5;
+    }
+
+    body.theme-comic .keyboard-area {
+      background: #dff4f6;
+      border: 3px solid var(--navy);
+      border-radius: 22px;
+    }
+
+    body.theme-comic .key {
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      box-shadow: 0 7px 0 var(--navy);
+    }
+
+    body.theme-comic .key.active {
+      box-shadow: 0 1px 0 var(--navy);
+    }
+
+    body.theme-comic .control select {
+      border: 2px solid #a99bd8;
+      border-radius: 13px;
+      background: #fbf9ff;
+    }
+
+    /* ---------- 1.8. Adaptación a pantallas pequeñas ---------- */
+
+    @media (max-width: 700px) {
+      body {
+        padding: 14px;
+      }
+
+      .controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .keyboard-area {
+        padding: 18px 9px;
+      }
+
+      .keyboard {
+        gap: 4px;
+        min-height: 190px;
+      }
+
+      .key {
+        padding: 14px 2px;
+      }
+
+      .key .key-hint {
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .keyboard {
+        min-height: 155px;
+      }
+
+      .key .note-name {
+        font-size: 14px;
+      }
+
+      .key .note-dot {
+        width: 9px;
+        height: 9px;
+        top: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ==================================================
+       SECCIÓN 2: ESTRUCTURA HTML DE LA APLICACIÓN
+       ================================================== -->
+
+  <main class="app">
+
+    <!-- Encabezado de BITANDO -->
+    <div class="topbar">
+      <div class="brand">BITANDO <span>●</span></div>
+      <div class="top-note">Aprender. Crear. Jugar.</div>
+    </div>
+
+    <!-- Panel del instrumento -->
+    <section class="panel">
+
+      <header class="heading">
+        <h1 id="mainTitle">Piano virtual</h1>
+        <p id="subtitle">Explorá las notas, probá melodías y creá tus propios acordes.</p>
+      </header>
+
+      <!-- Opciones del instrumento -->
+      <section class="controls" aria-label="Opciones del instrumento">
+
+        <div class="control">
+          <label for="themeSelect">Instrumento visual</label>
+          <select id="themeSelect">
+            <option value="classic">Piano clásico</option>
+            <option value="comic">Órgano ilustrado</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="soundSelect">Sonido</label>
+          <select id="soundSelect">
+            <option value="piano">Piano</option>
+            <option value="organ">Órgano</option>
+            <option value="flute">Flauta</option>
+            <option value="strings">Cuerdas</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="octaveSelect">Octava</label>
+          <select id="octaveSelect">
+            <option value="3">Octava 3</option>
+            <option value="4" selected>Octava 4</option>
+            <option value="5">Octava 5</option>
+          </select>
+        </div>
+
+        <div class="control">
+          <label for="volumeControl">Volumen</label>
+          <input id="volumeControl" type="range"
+                 min="0" max="100" value="65">
+          <span class="volume-value" id="volumeValue">65 %</span>
+        </div>
+
+      </section>
+
+      <!-- Teclado musical -->
+      <section class="keyboard-area">
+        <p class="keyboard-label">TOCÁ LAS TECLAS PARA HACER MÚSICA</p>
+
+        <div class="keyboard" id="keyboard">
+
+          <button class="key" type="button" data-note="DO"
+                  style="--note-color:var(--do)" aria-label="DO">
+            <span class="note-dot"></span>
+            <span class="note-name">DO</span>
+            <span class="key-hint">A</span>
+          </button>
+
+          <button class="key" type="button" data-note="RE"
+                  style="--note-color:var(--re)" aria-label="RE">
+            <span class="note-dot"></span>
+            <span class="note-name">RE</span>
+            <span class="key-hint">S</span>
+          </button>
+
+          <button class="key" type="button" data-note="MI"
+                  style="--note-color:var(--mi)" aria-label="MI">
+            <span class="note-dot"></span>
+            <span class="note-name">MI</span>
+            <span class="key-hint">D</span>
+          </button>
+
+          <button class="key" type="button" data-note="FA"
+                  style="--note-color:var(--fa)" aria-label="FA">
+            <span class="note-dot"></span>
+            <span class="note-name">FA</span>
+            <span class="key-hint">F</span>
+          </button>
+
+          <button class="key" type="button" data-note="SOL"
+                  style="--note-color:var(--sol)" aria-label="SOL">
+            <span class="note-dot"></span>
+            <span class="note-name">SOL</span>
+            <span class="key-hint">G</span>
+          </button>
+
+          <button class="key" type="button" data-note="LA"
+                  style="--note-color:var(--la)" aria-label="LA">
+            <span class="note-dot"></span>
+            <span class="note-name">LA</span>
+            <span class="key-hint">H</span>
+          </button>
+
+          <button class="key" type="button" data-note="SI"
+                  style="--note-color:var(--si)" aria-label="SI">
+            <span class="note-dot"></span>
+            <span class="note-name">SI</span>
+            <span class="key-hint">J</span>
+          </button>
+
+        </div>
+      </section>
+
+      <!-- Ayudas para el uso -->
+      <div class="instructions">
+        <span><strong>Mouse:</strong> clic sobre las teclas</span>
+        <span><strong>Teclado:</strong> A · S · D · F · G · H · J</span>
+        <span><strong>Acordes:</strong> combiná varias notas</span>
+      </div>
+
+      <div class="status" id="statusMessage" role="status" aria-live="polite">
+        ¡Elegí una nota y empezá a tocar!
+      </div>
+
+    </section>
+
+    <footer class="footer">
+      BITANDO · Piano virtual
+    </footer>
+
+  </main>
+
+  <!-- El código JavaScript continúa en la parte 2 -->
+    <!-- ==================================================
+       SECCIÓN 3: JAVASCRIPT
+       Motor de sonido y funciones musicales
+       ================================================== -->
+
+  <script>
+
+    // ---------- 3.1. Referencias a los elementos ----------
+
+    const themeSelect = document.getElementById("themeSelect");
+    const soundSelect = document.getElementById("soundSelect");
+    const octaveSelect = document.getElementById("octaveSelect");
+    const volumeControl = document.getElementById("volumeControl");
+    const volumeValue = document.getElementById("volumeValue");
+
+    const keyboard = document.getElementById("keyboard");
+    const keys = document.querySelectorAll(".key");
+
+    const mainTitle = document.getElementById("mainTitle");
+    const subtitle = document.getElementById("subtitle");
+    const statusMessage = document.getElementById("statusMessage");
+
+    // ---------- 3.2. Configuración de las notas ----------
+
+    const notes = {
+      DO:  { semitone: 0,  color: "#E85D5D", key: "a" },
+      RE:  { semitone: 2,  color: "#F39A45", key: "s" },
+      MI:  { semitone: 4,  color: "#E9C943", key: "d" },
+      FA:  { semitone: 5,  color: "#65B879", key: "f" },
+      SOL: { semitone: 7,  color: "#45BBD0", key: "g" },
+      LA:  { semitone: 9,  color: "#5686D9", key: "h" },
+      SI:  { semitone: 11, color: "#9873CE", key: "j" }
+    };
+
+    // ---------- 3.3. Variables del motor de audio ----------
+
+    let audioContext = null;
+    let masterGain = null;
+
+    // Cada nota puede tener más de una fuente activa.
+    // Esto permite combinar mouse y teclado sin cortar el sonido.
+    const activeNotes = new Map();
+
+    // Relaciona cada acción física con la nota que está tocando.
+    const activeSources = new Map();
+
+    // ---------- 3.4. Preparar el audio ----------
+
+    function prepareAudio() {
+      if (audioContext) {
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+        return;
+      }
+
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        showStatus(
+          "Este navegador no permite reproducir el sonido de la aplicación.",
+          true
+        );
+        return;
+      }
+
+      audioContext = new AudioContextClass();
+
+      masterGain = audioContext.createGain();
+      masterGain.gain.value = Number(volumeControl.value) / 100;
+      masterGain.connect(audioContext.destination);
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+    }
+
+    // ---------- 3.5. Calcular la frecuencia de una nota ----------
+
+    function getFrequency(noteName) {
+      const octave = Number(octaveSelect.value);
+      const midiNumber = 12 * (octave + 1) + notes[noteName].semitone;
+
+      return 440 * Math.pow(2, (midiNumber - 69) / 12);
+    }
+
+    // ---------- 3.6. Crear un sonido según el instrumento ----------
+
+    function createVoice(noteName) {
+      prepareAudio();
+
+      if (!audioContext || !masterGain) {
+        return null;
+      }
+
+      const frequency = getFrequency(noteName);
+      const instrument = soundSelect.value;
+
+      const voiceGain = audioContext.createGain();
+      voiceGain.gain.setValueAtTime(0, audioContext.currentTime);
+      voiceGain.connect(masterGain);
+
+      const oscillators = [];
+
+      function addOscillator(type, freq, level) {
+        const oscillator = audioContext.createOscillator();
+        const oscillatorGain = audioContext.createGain();
+
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(
+          freq,
+          audioContext.currentTime
+        );
+
+        oscillatorGain.gain.value = level;
+
+        oscillator.connect(oscillatorGain);
+        oscillatorGain.connect(voiceGain);
+
+        oscillator.start();
+
+        oscillators.push(oscillator);
+      }
+
+      // Piano: sonido suave con armónico.
+      if (instrument === "piano") {
+        addOscillator("triangle", frequency, 0.75);
+        addOscillator("sine", frequency * 2, 0.16);
+      }
+
+      // Órgano: sonido sostenido y uniforme.
+      if (instrument === "organ") {
+        addOscillator("square", frequency, 0.45);
+        addOscillator("sine", frequency * 2, 0.12);
+      }
+
+      // Flauta: sonido puro y suave.
+      if (instrument === "flute") {
+        addOscillator("sine", frequency, 0.75);
+        addOscillator("sine", frequency * 2, 0.04);
+      }
+
+      // Cuerdas: sonido más brillante y con movimiento.
+      if (instrument === "strings") {
+        addOscillator("sawtooth", frequency, 0.24);
+        addOscillator("sawtooth", frequency * 1.006, 0.18);
+        addOscillator("sine", frequency * 2, 0.08);
+      }
+
+      // Ataque gradual para evitar clics bruscos.
+      const now = audioContext.currentTime;
+      const attack = instrument === "piano" ? 0.025 : 0.09;
+
+      voiceGain.gain.cancelScheduledValues(now);
+      voiceGain.gain.setValueAtTime(0, now);
+      voiceGain.gain.linearRampToValueAtTime(0.22, now + attack);
+
+      return {
+        gain: voiceGain,
+        oscillators: oscillators
+      };
+    }
+
+    // ---------- 3.7. Detener una voz ----------
+
+    function stopVoice(voice) {
+      if (!voice || !audioContext) return;
+
+      const now = audioContext.currentTime;
+
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setTargetAtTime(0, now, 0.045);
+
+      voice.oscillators.forEach(oscillator => {
+        try {
+          oscillator.stop(now + 0.25);
+        } catch (error) {
+          // El oscilador ya puede estar detenido.
+        }
+      });
+
+      setTimeout(() => {
+        try {
+          voice.gain.disconnect();
+        } catch (error) {}
+      }, 350);
+    }
+
+    // ---------- 3.8. Activar una nota ----------
+
+    function startNote(noteName, sourceId) {
+      if (!notes[noteName]) return;
+
+      // Evita repetir una misma pulsación.
+      if (activeSources.has(sourceId)) return;
+
+      prepareAudio();
+
+      const voice = createVoice(noteName);
+
+      if (!voice) return;
+
+      activeSources.set(sourceId, {
+        noteName: noteName,
+        voice: voice
+      });
+
+      if (!activeNotes.has(noteName)) {
+        activeNotes.set(noteName, new Set());
+      }
+
+      activeNotes.get(noteName).add(sourceId);
+
+      updateKeyAppearance(noteName);
+      showStatus("Nota activa: " + noteName);
+    }
+
+    // ---------- 3.9. Liberar una nota ----------
+
+    function stopNote(sourceId) {
+      const source = activeSources.get(sourceId);
+
+      if (!source) return;
+
+      const noteName = source.noteName;
+
+      stopVoice(source.voice);
+      activeSources.delete(sourceId);
+
+      const sourcesForNote = activeNotes.get(noteName);
+
+      if (sourcesForNote) {
+        sourcesForNote.delete(sourceId);
+
+        if (sourcesForNote.size === 0) {
+          activeNotes.delete(noteName);
+        }
+      }
+
+      updateKeyAppearance(noteName);
+    }
+
+    // ---------- 3.10. Actualizar el aspecto de las teclas ----------
+
+    function updateKeyAppearance(noteName) {
+      const key = document.querySelector(
+        '.key[data-note="' + noteName + '"]'
+      );
+
+      if (!key) return;
+
+      key.classList.toggle(
+        "active",
+        activeNotes.has(noteName) && activeNotes.get(noteName).size > 0
+      );
+    }
+
+    // ---------- 3.11. Soltar todas las notas ----------
+
+    function stopAllNotes() {
+      Array.from(activeSources.keys()).forEach(sourceId => {
+        stopNote(sourceId);
+      });
+    }
+
+    // ---------- 3.12. Mostrar mensajes ----------
+
+    function showStatus(message, isError = false) {
+      statusMessage.textContent = message;
+      statusMessage.classList.toggle("error", isError);
+    }
+        // ---------- 3.13. Control mediante mouse o pantalla táctil ----------
+
+    keys.forEach(key => {
+
+      key.addEventListener("pointerdown", event => {
+        event.preventDefault();
+
+        const noteName = key.dataset.note;
+        const sourceId = "pointer-" + event.pointerId;
+
+        try {
+          key.setPointerCapture(event.pointerId);
+        } catch (error) {}
+
+        startNote(noteName, sourceId);
+      });
+
+      key.addEventListener("pointerup", event => {
+        stopNote("pointer-" + event.pointerId);
+      });
+
+      key.addEventListener("pointercancel", event => {
+        stopNote("pointer-" + event.pointerId);
+      });
+
+      key.addEventListener("lostpointercapture", event => {
+        stopNote("pointer-" + event.pointerId);
+      });
+
+    });
+
+    // ---------- 3.14. Control mediante teclado de computadora ----------
+
+    const pressedComputerKeys = new Set();
+
+    document.addEventListener("keydown", event => {
+
+      const pressedKey = event.key.toLowerCase();
+
+      // No interferir si el usuario está utilizando un control.
+      if (
+        event.target.matches("input, select, textarea") ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey
+      ) {
+        return;
+      }
+
+      const noteName = Object.keys(notes).find(
+        name => notes[name].key === pressedKey
+      );
+
+      if (!noteName) return;
+
+      event.preventDefault();
+
+      if (pressedComputerKeys.has(pressedKey)) return;
+
+      pressedComputerKeys.add(pressedKey);
+
+      startNote(noteName, "keyboard-" + pressedKey);
+    });
+
+    document.addEventListener("keyup", event => {
+
+      const pressedKey = event.key.toLowerCase();
+
+      if (!pressedComputerKeys.has(pressedKey)) return;
+
+      pressedComputerKeys.delete(pressedKey);
+
+      stopNote("keyboard-" + pressedKey);
+    });
+
+    // Si se cambia de ventana, se liberan las notas.
+    window.addEventListener("blur", () => {
+      pressedComputerKeys.clear();
+      stopAllNotes();
+    });
+
+    // ---------- 3.15. Cambiar la estética del instrumento ----------
+
+    themeSelect.addEventListener("change", () => {
+
+      const selectedTheme = themeSelect.value;
+
+      document.body.classList.toggle(
+        "theme-comic",
+        selectedTheme === "comic"
+      );
+
+      if (selectedTheme === "comic") {
+        mainTitle.textContent = "Órgano portátil";
+        subtitle.textContent =
+          "Explorá sonidos, combiná notas y creá tu propia música.";
+      } else {
+        mainTitle.textContent = "Piano virtual";
+        subtitle.textContent =
+          "Explorá las notas, probá melodías y creá tus propios acordes.";
+      }
+
+      showStatus("Cambiaste la apariencia del instrumento.");
+    });
+
+    // ---------- 3.16. Cambiar el sonido ----------
+
+    soundSelect.addEventListener("change", () => {
+
+      const instrumentNames = {
+        piano: "Piano",
+        organ: "Órgano",
+        flute: "Flauta",
+        strings: "Cuerdas"
+      };
+
+      showStatus(
+        "Sonido seleccionado: " + instrumentNames[soundSelect.value]
+      );
+    });
+
+    // ---------- 3.17. Cambiar la octava ----------
+
+    octaveSelect.addEventListener("change", () => {
+
+      const octave = octaveSelect.value;
+
+      showStatus(
+        "Octava " + octave + " seleccionada. Las notas mantienen sus colores."
+      );
+    });
+
+    // ---------- 3.18. Controlar el volumen ----------
+
+    volumeControl.addEventListener("input", () => {
+
+      const volume = Number(volumeControl.value);
+
+      volumeValue.textContent = volume + " %";
+
+      if (masterGain && audioContext) {
+        masterGain.gain.setTargetAtTime(
+          volume / 100,
+          audioContext.currentTime,
+          0.02
+        );
+      }
+    });
+
+    // ---------- 3.19. Mensaje inicial ----------
+
+    showStatus("¡Elegí una nota y empezá a tocar!");
+
+  </script>
+
+</body>
+</html>
