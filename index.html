@@ -357,6 +357,50 @@
         top: 10px;
       }
     }
+/* ---------- Botón para comenzar a tocar ---------- */
+
+.start-area {
+  text-align: center;
+  margin: 10px 0 22px;
+}
+
+.start-area button {
+  padding: 13px 28px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--blue);
+  color: white;
+  font-weight: 800;
+  font-size: 16px;
+  box-shadow: 0 4px 0 var(--navy);
+  transition: transform .15s, box-shadow .15s;
+}
+
+.start-area button:hover {
+  transform: translateY(-2px);
+}
+
+.start-area button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy);
+}
+
+.start-area p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+body.theme-comic .start-area button {
+  background: #7568ce;
+  border: 2px solid var(--navy);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--navy);
+}
+
+.start-area.hidden {
+  display: none;
+}
   </style>
 </head>
 
@@ -423,6 +467,12 @@
       <!-- Teclado musical -->
       <section class="keyboard-area">
         <p class="keyboard-label">TOCÁ LAS TECLAS PARA HACER MÚSICA</p>
+<div class="start-area" id="startArea">
+  <button type="button" id="startButton">
+    ¡Empezar a tocar! 🎵
+  </button>
+  <p>Después podés usar el teclado de tu compu o tocar las teclas en pantalla.</p>
+</div>
 
         <div class="keyboard" id="keyboard">
 
@@ -519,6 +569,9 @@
     const mainTitle = document.getElementById("mainTitle");
     const subtitle = document.getElementById("subtitle");
     const statusMessage = document.getElementById("statusMessage");
+const startButton = document.getElementById("startButton");
+const startArea = document.getElementById("startArea");
+
 
     // ---------- 3.2. Configuración de las notas ----------
 
@@ -553,6 +606,22 @@
         }
         return;
       }
+// ---------- Activar el instrumento ----------
+
+let instrumentStarted = false;
+
+function startInstrument() {
+  prepareAudio();
+
+  if (!audioContext) return;
+
+  instrumentStarted = true;
+  startArea.classList.add("hidden");
+
+  showStatus("¡Listo! Ya podés tocar con el mouse o el teclado.");
+}
+
+startButton.addEventListener("click", startInstrument);
 
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
@@ -785,6 +854,7 @@
         } catch (error) {}
 
         startNote(noteName, sourceId);
+if (!instrumentStarted) startInstrument();
       });
 
       key.addEventListener("pointerup", event => {
