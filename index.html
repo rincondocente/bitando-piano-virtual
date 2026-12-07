@@ -357,54 +357,57 @@
         top: 10px;
       }
     }
-/* ---------- Botón para comenzar a tocar ---------- */
 
-.start-area {
-  text-align: center;
-  margin: 10px 0 22px;
-}
+    /* ---------- 1.9. Botón para comenzar a tocar ---------- */
 
-.start-area button {
-  padding: 13px 28px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--blue);
-  color: white;
-  font-weight: 800;
-  font-size: 16px;
-  box-shadow: 0 4px 0 var(--navy);
-  transition: transform .15s, box-shadow .15s;
-}
+    .start-area {
+      text-align: center;
+      margin: 10px 0 22px;
+    }
 
-.start-area button:hover {
-  transform: translateY(-2px);
-}
+    .start-area button {
+      padding: 13px 28px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 0 var(--navy);
+      transition: transform .15s, box-shadow .15s;
+    }
 
-.start-area button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--navy);
-}
+    .start-area button:hover {
+      transform: translateY(-2px);
+    }
 
-.start-area p {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 13px;
-}
+    .start-area button:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--navy);
+    }
 
-body.theme-comic .start-area button {
-  background: #7568ce;
-  border: 2px solid var(--navy);
-  border-radius: 18px;
-  box-shadow: 0 5px 0 var(--navy);
-}
+    .start-area p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-.start-area.hidden {
-  display: none;
-}
+    body.theme-comic .start-area button {
+      background: #7568ce;
+      border: 2px solid var(--navy);
+      border-radius: 18px;
+      box-shadow: 0 5px 0 var(--navy);
+    }
+
+    .start-area.hidden {
+      display: none;
+    }
+
   </style>
 </head>
 
 <body>
+
   <!-- ==================================================
        SECCIÓN 2: ESTRUCTURA HTML DE LA APLICACIÓN
        ================================================== -->
@@ -412,12 +415,14 @@ body.theme-comic .start-area button {
   <main class="app">
 
     <!-- Encabezado de BITANDO -->
+
     <div class="topbar">
       <div class="brand">BITANDO <span>●</span></div>
       <div class="top-note">Aprender. Crear. Jugar.</div>
     </div>
 
     <!-- Panel del instrumento -->
+
     <section class="panel">
 
       <header class="heading">
@@ -426,6 +431,7 @@ body.theme-comic .start-area button {
       </header>
 
       <!-- Opciones del instrumento -->
+
       <section class="controls" aria-label="Opciones del instrumento">
 
         <div class="control">
@@ -465,14 +471,17 @@ body.theme-comic .start-area button {
       </section>
 
       <!-- Teclado musical -->
+
       <section class="keyboard-area">
+
         <p class="keyboard-label">TOCÁ LAS TECLAS PARA HACER MÚSICA</p>
-<div class="start-area" id="startArea">
-  <button type="button" id="startButton">
-    ¡Empezar a tocar! 🎵
-  </button>
-  <p>Después podés usar el teclado de tu compu o tocar las teclas en pantalla.</p>
-</div>
+
+        <div class="start-area" id="startArea">
+          <button type="button" id="startButton">
+            ¡Empezar a tocar! 🎵
+          </button>
+          <p>Después podés usar el teclado de tu compu o tocar las teclas en pantalla.</p>
+        </div>
 
         <div class="keyboard" id="keyboard">
 
@@ -529,6 +538,7 @@ body.theme-comic .start-area button {
       </section>
 
       <!-- Ayudas para el uso -->
+
       <div class="instructions">
         <span><strong>Mouse:</strong> clic sobre las teclas</span>
         <span><strong>Teclado:</strong> A · S · D · F · G · H · J</span>
@@ -547,8 +557,8 @@ body.theme-comic .start-area button {
 
   </main>
 
-  <!-- El código JavaScript continúa en la parte 2 -->
-    <!-- ==================================================
+
+  <!-- ==================================================
        SECCIÓN 3: JAVASCRIPT
        Motor de sonido y funciones musicales
        ================================================== -->
@@ -569,8 +579,9 @@ body.theme-comic .start-area button {
     const mainTitle = document.getElementById("mainTitle");
     const subtitle = document.getElementById("subtitle");
     const statusMessage = document.getElementById("statusMessage");
-const startButton = document.getElementById("startButton");
-const startArea = document.getElementById("startArea");
+
+    const startButton = document.getElementById("startButton");
+    const startArea = document.getElementById("startArea");
 
 
     // ---------- 3.2. Configuración de las notas ----------
@@ -585,81 +596,98 @@ const startArea = document.getElementById("startArea");
       SI:  { semitone: 11, color: "#9873CE", key: "j" }
     };
 
+
     // ---------- 3.3. Variables del motor de audio ----------
 
     let audioContext = null;
     let masterGain = null;
+    let instrumentStarted = false;
 
     // Cada nota puede tener más de una fuente activa.
     // Esto permite combinar mouse y teclado sin cortar el sonido.
+
     const activeNotes = new Map();
 
     // Relaciona cada acción física con la nota que está tocando.
+
     const activeSources = new Map();
+
 
     // ---------- 3.4. Preparar el audio ----------
 
     function prepareAudio() {
+
       if (audioContext) {
+
         if (audioContext.state === "suspended") {
           audioContext.resume();
         }
-        return;
+
+        return true;
       }
-// ---------- Activar el instrumento ----------
-
-let instrumentStarted = false;
-
-function startInstrument() {
-  prepareAudio();
-
-  if (!audioContext) return;
-
-  instrumentStarted = true;
-  startArea.classList.add("hidden");
-
-  showStatus("¡Listo! Ya podés tocar con el mouse o el teclado.");
-}
-
-startButton.addEventListener("click", startInstrument);
 
       const AudioContextClass =
         window.AudioContext || window.webkitAudioContext;
 
       if (!AudioContextClass) {
+
         showStatus(
           "Este navegador no permite reproducir el sonido de la aplicación.",
           true
         );
-        return;
+
+        return false;
       }
 
       audioContext = new AudioContextClass();
 
       masterGain = audioContext.createGain();
       masterGain.gain.value = Number(volumeControl.value) / 100;
+
       masterGain.connect(audioContext.destination);
 
       if (audioContext.state === "suspended") {
         audioContext.resume();
       }
+
+      return true;
     }
 
-    // ---------- 3.5. Calcular la frecuencia de una nota ----------
+
+    // ---------- 3.5. Activar el instrumento ----------
+
+    function startInstrument() {
+
+      if (!prepareAudio()) return;
+
+      instrumentStarted = true;
+
+      startArea.classList.add("hidden");
+
+      showStatus("¡Listo! Ya podés tocar con el mouse o el teclado.");
+    }
+
+    startButton.addEventListener("click", startInstrument);
+
+
+    // ---------- 3.6. Calcular la frecuencia de una nota ----------
 
     function getFrequency(noteName) {
+
       const octave = Number(octaveSelect.value);
-      const midiNumber = 12 * (octave + 1) + notes[noteName].semitone;
+
+      const midiNumber =
+        12 * (octave + 1) + notes[noteName].semitone;
 
       return 440 * Math.pow(2, (midiNumber - 69) / 12);
     }
 
-    // ---------- 3.6. Crear un sonido según el instrumento ----------
+
+    // ---------- 3.7. Crear un sonido según el instrumento ----------
 
     function createVoice(noteName) {
-      prepareAudio();
 
-      if (!audioContext || !masterGain) {
+      if (!prepareAudio()) {
         return null;
       }
 
@@ -667,16 +695,23 @@ startButton.addEventListener("click", startInstrument);
       const instrument = soundSelect.value;
 
       const voiceGain = audioContext.createGain();
-      voiceGain.gain.setValueAtTime(0, audioContext.currentTime);
+
+      voiceGain.gain.setValueAtTime(
+        0,
+        audioContext.currentTime
+      );
+
       voiceGain.connect(masterGain);
 
       const oscillators = [];
 
       function addOscillator(type, freq, level) {
+
         const oscillator = audioContext.createOscillator();
         const oscillatorGain = audioContext.createGain();
 
         oscillator.type = type;
+
         oscillator.frequency.setValueAtTime(
           freq,
           audioContext.currentTime
@@ -693,24 +728,28 @@ startButton.addEventListener("click", startInstrument);
       }
 
       // Piano: sonido suave con armónico.
+
       if (instrument === "piano") {
         addOscillator("triangle", frequency, 0.75);
         addOscillator("sine", frequency * 2, 0.16);
       }
 
       // Órgano: sonido sostenido y uniforme.
+
       if (instrument === "organ") {
         addOscillator("square", frequency, 0.45);
         addOscillator("sine", frequency * 2, 0.12);
       }
 
       // Flauta: sonido puro y suave.
+
       if (instrument === "flute") {
         addOscillator("sine", frequency, 0.75);
         addOscillator("sine", frequency * 2, 0.04);
       }
 
       // Cuerdas: sonido más brillante y con movimiento.
+
       if (instrument === "strings") {
         addOscillator("sawtooth", frequency, 0.24);
         addOscillator("sawtooth", frequency * 1.006, 0.18);
@@ -718,12 +757,18 @@ startButton.addEventListener("click", startInstrument);
       }
 
       // Ataque gradual para evitar clics bruscos.
+
       const now = audioContext.currentTime;
+
       const attack = instrument === "piano" ? 0.025 : 0.09;
 
       voiceGain.gain.cancelScheduledValues(now);
       voiceGain.gain.setValueAtTime(0, now);
-      voiceGain.gain.linearRampToValueAtTime(0.22, now + attack);
+
+      voiceGain.gain.linearRampToValueAtTime(
+        0.22,
+        now + attack
+      );
 
       return {
         gain: voiceGain,
@@ -731,40 +776,54 @@ startButton.addEventListener("click", startInstrument);
       };
     }
 
-    // ---------- 3.7. Detener una voz ----------
+
+    // ---------- 3.8. Detener una voz ----------
 
     function stopVoice(voice) {
+
       if (!voice || !audioContext) return;
 
       const now = audioContext.currentTime;
 
       voice.gain.gain.cancelScheduledValues(now);
-      voice.gain.gain.setTargetAtTime(0, now, 0.045);
+
+      voice.gain.gain.setTargetAtTime(
+        0,
+        now,
+        0.045
+      );
 
       voice.oscillators.forEach(oscillator => {
+
         try {
           oscillator.stop(now + 0.25);
         } catch (error) {
           // El oscilador ya puede estar detenido.
         }
+
       });
 
       setTimeout(() => {
+
         try {
           voice.gain.disconnect();
         } catch (error) {}
+
       }, 350);
     }
 
-    // ---------- 3.8. Activar una nota ----------
+
+    // ---------- 3.9. Activar una nota ----------
 
     function startNote(noteName, sourceId) {
+
       if (!notes[noteName]) return;
 
       // Evita repetir una misma pulsación.
+
       if (activeSources.has(sourceId)) return;
 
-      prepareAudio();
+      if (!prepareAudio()) return;
 
       const voice = createVoice(noteName);
 
@@ -782,12 +841,15 @@ startButton.addEventListener("click", startInstrument);
       activeNotes.get(noteName).add(sourceId);
 
       updateKeyAppearance(noteName);
+
       showStatus("Nota activa: " + noteName);
     }
 
-    // ---------- 3.9. Liberar una nota ----------
+
+    // ---------- 3.10. Liberar una nota ----------
 
     function stopNote(sourceId) {
+
       const source = activeSources.get(sourceId);
 
       if (!source) return;
@@ -795,24 +857,29 @@ startButton.addEventListener("click", startInstrument);
       const noteName = source.noteName;
 
       stopVoice(source.voice);
+
       activeSources.delete(sourceId);
 
       const sourcesForNote = activeNotes.get(noteName);
 
       if (sourcesForNote) {
+
         sourcesForNote.delete(sourceId);
 
         if (sourcesForNote.size === 0) {
           activeNotes.delete(noteName);
         }
+
       }
 
       updateKeyAppearance(noteName);
     }
 
-    // ---------- 3.10. Actualizar el aspecto de las teclas ----------
+
+    // ---------- 3.11. Actualizar el aspecto de las teclas ----------
 
     function updateKeyAppearance(noteName) {
+
       const key = document.querySelector(
         '.key[data-note="' + noteName + '"]'
       );
@@ -821,32 +888,48 @@ startButton.addEventListener("click", startInstrument);
 
       key.classList.toggle(
         "active",
-        activeNotes.has(noteName) && activeNotes.get(noteName).size > 0
+        activeNotes.has(noteName) &&
+        activeNotes.get(noteName).size > 0
       );
     }
 
-    // ---------- 3.11. Soltar todas las notas ----------
+
+    // ---------- 3.12. Soltar todas las notas ----------
 
     function stopAllNotes() {
+
       Array.from(activeSources.keys()).forEach(sourceId => {
         stopNote(sourceId);
       });
     }
 
-    // ---------- 3.12. Mostrar mensajes ----------
+
+    // ---------- 3.13. Mostrar mensajes ----------
 
     function showStatus(message, isError = false) {
+
       statusMessage.textContent = message;
+
       statusMessage.classList.toggle("error", isError);
     }
-    // ---------- 3.13. Control mediante mouse o pantalla táctil ----------
+
+
+    // ---------- 3.14. Control mediante mouse o pantalla táctil ----------
 
     keys.forEach(key => {
 
       key.addEventListener("pointerdown", event => {
+
         event.preventDefault();
 
+        // Activa el instrumento antes de reproducir la nota.
+
+        if (!instrumentStarted) {
+          startInstrument();
+        }
+
         const noteName = key.dataset.note;
+
         const sourceId = "pointer-" + event.pointerId;
 
         try {
@@ -854,37 +937,50 @@ startButton.addEventListener("click", startInstrument);
         } catch (error) {}
 
         startNote(noteName, sourceId);
-if (!instrumentStarted) startInstrument();
+
       });
 
       key.addEventListener("pointerup", event => {
+
         stopNote("pointer-" + event.pointerId);
+
       });
 
       key.addEventListener("pointercancel", event => {
+
         stopNote("pointer-" + event.pointerId);
+
       });
 
       key.addEventListener("lostpointercapture", event => {
+
         stopNote("pointer-" + event.pointerId);
+
       });
 
       // Evita que un clic deje el foco sobre una tecla musical.
+
       key.addEventListener("click", event => {
+
         event.preventDefault();
+
         key.blur();
+
       });
 
     });
 
-    // ---------- 3.14. Control mediante teclado de computadora ----------
+
+    // ---------- 3.15. Control mediante teclado de computadora ----------
 
     const pressedComputerKeys = new Set();
 
     const noteByComputerKey = {};
 
     Object.keys(notes).forEach(noteName => {
+
       noteByComputerKey[notes[noteName].key] = noteName;
+
     });
 
     document.addEventListener("keydown", event => {
@@ -904,6 +1000,7 @@ if (!instrumentStarted) startInstrument();
       if (!noteName) return;
 
       // No activar notas si se está escribiendo en un campo.
+
       if (
         event.target.matches("input, select, textarea")
       ) {
@@ -916,8 +1013,16 @@ if (!instrumentStarted) startInstrument();
 
       pressedComputerKeys.add(pressedKey);
 
+      // Permite iniciar el instrumento desde el teclado.
+
+      if (!instrumentStarted) {
+        startInstrument();
+      }
+
       startNote(noteName, "keyboard-" + pressedKey);
+
     });
+
 
     document.addEventListener("keyup", event => {
 
@@ -928,9 +1033,11 @@ if (!instrumentStarted) startInstrument();
       pressedComputerKeys.delete(pressedKey);
 
       stopNote("keyboard-" + pressedKey);
+
     });
 
-    // ---------- 3.15. Recuperar el teclado al salir de una opción ----------
+
+    // ---------- 3.16. Recuperar el teclado al salir de una opción ----------
 
     [themeSelect, soundSelect, octaveSelect, volumeControl].forEach(control => {
 
@@ -944,14 +1051,19 @@ if (!instrumentStarted) startInstrument();
 
     });
 
-    // ---------- 3.16. Liberar notas al cambiar de ventana ----------
+
+    // ---------- 3.17. Liberar notas al cambiar de ventana ----------
 
     window.addEventListener("blur", () => {
+
       pressedComputerKeys.clear();
+
       stopAllNotes();
+
     });
 
-    // ---------- 3.17. Cambiar la estética del instrumento ----------
+
+    // ---------- 3.18. Cambiar la estética del instrumento ----------
 
     themeSelect.addEventListener("change", () => {
 
@@ -963,19 +1075,27 @@ if (!instrumentStarted) startInstrument();
       );
 
       if (selectedTheme === "comic") {
+
         mainTitle.textContent = "Órgano portátil";
+
         subtitle.textContent =
           "Explorá sonidos, combiná notas y creá tu propia música.";
+
       } else {
+
         mainTitle.textContent = "Piano virtual";
+
         subtitle.textContent =
           "Explorá las notas, probá melodías y creá tus propios acordes.";
+
       }
 
       showStatus("Cambiaste la apariencia del instrumento.");
+
     });
 
-    // ---------- 3.18. Cambiar el sonido ----------
+
+    // ---------- 3.19. Cambiar el sonido ----------
 
     soundSelect.addEventListener("change", () => {
 
@@ -987,22 +1107,28 @@ if (!instrumentStarted) startInstrument();
       };
 
       showStatus(
-        "Sonido seleccionado: " + instrumentNames[soundSelect.value]
+        "Sonido seleccionado: " +
+        instrumentNames[soundSelect.value]
       );
+
     });
 
-    // ---------- 3.19. Cambiar la octava ----------
+
+    // ---------- 3.20. Cambiar la octava ----------
 
     octaveSelect.addEventListener("change", () => {
 
       const octave = octaveSelect.value;
 
       showStatus(
-        "Octava " + octave + " seleccionada. Las notas mantienen sus colores."
+        "Octava " + octave +
+        " seleccionada. Las notas mantienen sus colores."
       );
+
     });
 
-    // ---------- 3.20. Controlar el volumen ----------
+
+    // ---------- 3.21. Controlar el volumen ----------
 
     volumeControl.addEventListener("input", () => {
 
@@ -1011,21 +1137,23 @@ if (!instrumentStarted) startInstrument();
       volumeValue.textContent = volume + " %";
 
       if (masterGain && audioContext) {
+
         masterGain.gain.setTargetAtTime(
           volume / 100,
           audioContext.currentTime,
           0.02
         );
+
       }
+
     });
 
-    // ---------- 3.21. Mensaje inicial ----------
 
-    showStatus("¡Elegí una nota y empezá a tocar!");
+    // ---------- 3.22. Mensaje inicial ----------
+
     showStatus("¡Elegí una nota y empezá a tocar!");
 
   </script>
 
 </body>
 </html>
-
