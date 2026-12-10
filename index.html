@@ -112,7 +112,22 @@
   body.organ-theme .wizard-brand{color:#b75c3b}
   body.organ-theme .wizard-progress>span{background:linear-gradient(90deg,#b75c3b,#df9b68)}
   @media(max-width:600px){main{margin:18px auto}.panel{padding:15px}.key{height:180px;padding:8px 1px}.key span{font-size:.9rem}.key small{font-size:.7rem}.controls{gap:14px}.footer-bitando{padding:24px 14px 18px}.feedback-section{padding:22px 14px}.wizard{padding:16px}.prepare-card{align-items:flex-start}.prepare-button{width:100%;text-align:center}}
-  </style>
+  
+/* =====================================================
+   COMUNIDAD BITANDO · ESTILOS DE COMPARTIR OPINIÓN
+   BLOQUE COMÚN: mantener igual en todas las aplicaciones.
+===================================================== */
+.bitando-feedback{width:min(100% - 32px,900px);margin:22px auto 14px;padding:28px 20px;background:#fff;border-radius:18px;box-shadow:0 5px 20px rgba(40,30,80,.07);text-align:center;color:#29243f}
+.bitando-feedback-label{margin:0 0 7px;color:#6650d9;font-size:.78rem;font-weight:800;letter-spacing:1.5px}
+.bitando-feedback h2{margin:0 0 12px;font-size:1.2rem;font-weight:800}
+.bitando-feedback p{margin:0 0 18px;color:#777486;font-size:.92rem;line-height:1.5}
+.bitando-feedback a{display:inline-block;padding:12px 20px;border-radius:10px;background:#6045d5;color:#fff;font-size:.9rem;font-weight:700;text-decoration:none;transition:background .2s,transform .2s}
+.bitando-feedback a:hover{background:#4d35bd;transform:translateY(-2px)}
+@media(max-width:600px){.bitando-feedback{padding:24px 16px;margin:18px auto 12px}}
+.footer-bitando{margin-top:0}
+/* FIN ESTILOS COMUNIDAD BITANDO */
+
+</style>
 </head>
 <body>
   <header>
@@ -182,11 +197,19 @@
   <!-- =====================================================
       BITANDO · ESPACIO PARA COMPARTIR OPINIÓN DOCENTE
       ===================================================== -->
- <section class="feedback-section" aria-labelledby="feedbackTitle">
-  <h2 id="feedbackTitle">¿PROBASTE ESTA EXPERIENCIA?</h2>
-  <p>Tu opinión nos ayuda a seguir mejorando BITANDO.</p>
-  <a class="feedback-button" href="https://docs.google.com/forms/d/e/1FAIpQLSdIvY0v7DsXVttdOkhYwxoej_IE66gTwPm3Nx20AortuijCyA/viewform?usp=sharing&amp;ouid=115828627021189381456" target="_blank" rel="noopener">Compartir opinión docente</a>
- </section>
+ 
+<!-- =====================================================
+     COMUNIDAD BITANDO · COMPARTIR OPINIÓN
+     BLOQUE COMÚN: solo cambiar el enlace del formulario.
+===================================================== -->
+<section class="bitando-feedback" aria-label="Compartir opinión docente">
+ <div class="bitando-feedback-label">COMUNIDAD BITANDO</div>
+ <h2>¿PROBASTE ESTA EXPERIENCIA?</h2>
+ <p>Tu opinión nos ayuda a seguir mejorando BITANDO.</p>
+ <a href="https://docs.google.com/forms/d/e/1FAIpQLSdIvY0v7DsXVttdOkhYwxoej_IE66gTwPm3Nx20AortuijCyA/viewform?usp=sharing&ouid=115828627021189381456" target="_blank" rel="noopener">Compartir opinión docente</a>
+</section>
+<!-- FIN BLOQUE COMUNIDAD BITANDO -->
+
 
  <!-- =====================================================
       BITANDO · FOOTER COMÚN
